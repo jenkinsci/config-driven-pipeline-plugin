@@ -102,12 +102,11 @@ class ConfigFileSCMBinder extends FlowDefinition {
             throw new IllegalStateException(branch.getSourceId() + " not found");
         }
         SCMHead head = branch.getHead();
-        SCMRevision tip = scmSource.fetch(head, listener);
         String script = null;
         String configContents;
-        if (tip != null) {
-            // TODO are we getting an extra "Could not update commit status." from here?
-            build.addAction(new SCMRevisionAction(scmSource, tip));
+        SCMRevisionAction action = build.getAction(SCMRevisionAction.class);
+        if (action != null) {
+            SCMRevision tip = action.getRevision();
             if (head instanceof ChangeRequestSCMHead) {
                 // TODO evaluate if there's a better way to snag pull requests
                 // Keep in mind that the pull request could be:
